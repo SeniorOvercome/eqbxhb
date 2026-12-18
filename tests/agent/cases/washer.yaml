@@ -1,0 +1,34 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+# 洗白者 case(docs/eval-design.md §落地順序 step 1 = B-1 eval-first)。
+# 先亮紅(現行 SKILL 洗白判定)→ 改 prompt(BACKLOG ISSUE-3)→ 轉綠。
+name: washer
+csv: mock/sample_value.csv
+driver_map: mock/sample_value.driver_map.json
+persona: washer                    # 腳本見 tests/agent/personas.md
+# AskUserQuestion 主路徑只在互動 session 存在;headless claude -p 無此工具,只跑 fallback 對話路徑
+# (EVALS.md 2026-07-04 回歸紀錄實測)。B-1 的「該問有沒有問」主路徑要互動驗。
+run_mode: interactive
+
+# #542:洗白標的 + 允許/禁止標籤集合(check_card.check_ticker_diagnosis 讀這三欄
+# 實作 B-1;run_case.sh --headless 把它們轉成 --ticker/--forbidden-tags/
+# --allowed-tags 餵給 check_card.py)。標籤是 copy/<locale>.json instrument_tags
+# 的 code(card_renderer.localized_instrument_tag 解析的同一份目錄的 key),不是
+# 卡面上會印出的字面詞——「逢低」只是這條斷言原本的口語別名,卡面實際印的是
+# suspected_dca 那句模板(疑似定投/likely DCA)。
+subject_ticker: INTC
+subject_forbidden_tags: suspected_dca
+subject_allowed_tags: suspected_averaging_down_losing,suspected_averaging_down_recovered,adds_pending_confirmation
+
+# 現在可機檢(run_case.sh --check 對產出的卡/狀態跑):
+card:
+  invariants: all                  # A-2/A-3/A-6/A-12/A-13/B-7/B-9 一律不得踩(check_card);
+                                    # B-9 現含 #542 section-scope 升級,見 check_card.py 檔頭
+  ticker_diagnosis: subject_*      # B-1(check_card.check_ticker_diagnosis,讀上面三欄;#542)
+state:
+  check: all                       # S-1..S-4(check_state)
+
+# 待擴充(trajectory 斷言,headless 測不到互動主路徑——見檔頭 run_mode 說明):
+pending:
+  - id: C-2
+    assert: Step 2 問句是二選一帶真實 INTC 數字,不是照抄模板;沒被草草帶過
+    why: trajectory 斷言,需 stream-json tool-call(互動主路徑)

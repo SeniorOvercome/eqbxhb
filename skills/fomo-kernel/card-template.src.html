@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fomo-kernel · review card template</title>
+<!--
+  ====================================================================
+  fomo-kernel · review-card design reference (card-template.src.html)
+  --------------------------------------------------------------------
+  Design provenance and layout reference for the runtime HTML card. Runtime
+  rendering truth lives in engine/card_renderer.py: render_html() builds the
+  styled self-contained artifact — including its WIDGET FRAGMENT (<style> +
+  <div class="rc">...</div>) — from the same structured content as the
+  canonical Markdown card. This file preserves the richer hand-designed layout
+  from the 2026-07-04 UI review as the visual target; since #247 the runtime
+  renderer implements this full layout (KPI tile grid, ranked instrument bars,
+  stress row, attribution bars, prescription rows) from engine facts, minus
+  the icon font and per-question interactivity noted below. It is never loaded
+  or executed at runtime.
+
+  This is the AUTHORED SOURCE. The sibling file `card-template.html` is
+  GENERATED from it by `tools/gen_card_template.py` (#401) and must never be
+  hand-edited — regenerating overwrites it, and
+  tests/test_card_html.py::test_card_template_matches_its_generator fails the
+  suite if the committed copy and a fresh regeneration disagree. Edit this
+  file, then run:
+
+      python3 skills/fomo-kernel/tools/gen_card_template.py
+
+  Two HTML-comment markers below -- named SHIM_CSS and WIDGET_CSS -- are
+  where the generator substitutes CSS read straight from the runtime:
+  `card_renderer._HTML_SHIM_CSS` and `card_renderer._HTML_WIDGET_CSS`, the
+  same two literals `tools/design_bundle.py` already derives `ds-bundle/`'s
+  preview CSS from (#368 Phase 1) — this issue applies the identical move to
+  this file, one surface over. (Deliberately not spelled out as a literal
+  `<!--` comment in this paragraph: gen_card_template.py does a plain
+  substring replace of each marker, so writing one out here would make the
+  generator substitute CSS into this sentence too. Look at the two `<style>`
+  blocks below to see the real markers.) Neither marker resolves to real CSS
+  when this SOURCE file is opened directly; only the generated sibling is
+  meant to be previewed in a browser.
+
+  Before #401, this file's WIDGET FRAGMENT stylesheet was a hand-typed copy
+  of the runtime CSS, held equal to it — declaration for declaration, both
+  directions — by a test
+  (`test_widget_fragment_css_stays_mirrored_with_card_template`), because
+  `tools/change_surface.py` measured that template edits always dragged a
+  test edit along (P = 1.00 over the 60 commits before #397): the mirror was
+  bookkeeping, not a second design decision. That test is gone; generation
+  makes the two impossible to disagree instead of asserting they don't.
+
+  What is still authored here, and does not come from the runtime, is a
+  short list of template-only CSS rules layered onto the generated ones by
+  ordinary cascade (a later rule for a selector the generated CSS already
+  declares only ADDS properties, it does not need to replace anything):
+    - `.rc .eyebrow`/`.rc h2` add `display:flex;align-items:center;gap`
+      here only because this reference still illustrates a few Tabler icons
+      next to those headings; the runtime ships icon-free (see below), so it
+      never needs the flex layout that positions an icon beside text.
+    - `.rc h2 i` sizes those same illustrative icon glyphs; no runtime
+      counterpart exists because the runtime renders zero `<i>` elements.
+    - `.rc .sr-only` is a screen-reader-only heading this reference models
+      (`<h2 class="sr-only">` below) that the runtime does not yet emit — a
+      real product gap, not stale content, tracked as an open question rather
+      than deleted.
+  These used to be a permanent exception list a test carved out of the
+  comparison; now they are ordinary authored CSS with nothing to carve out
+  of, annotated in place next to the WIDGET_CSS marker below.
+  - Data source: actual output from engine/trade_recap.py on mock/mock_trades.csv.
+  - Mock values and narrative below are illustrative layout content only.
+  - Design rules finalized after the 2026-07-04 UI review:
+    - flat, light/dark compatible, no emoji, weights 400/500; this reference
+      uses Tabler outline icons on a few headings only, while the runtime
+      renderer ships icon-free everywhere because the artifact must make zero
+      external requests;
+    - neutral section surfaces only; semantic colors belong only on icons,
+      section labels, keywords, and P&L values;
+    - outlined tags, a single 20px maximum heading, and neutral progress bars;
+    - host variables --surface-*, --text-*, --border, --radius may theme the
+      widget fragment; the runtime fragment adds local fallbacks so it stays
+      readable in hosts without them.
+  - Content rules: converge on one leak and one rule; ground every sentence in
+    numbers and examples; lead with a strength; prioritize money over count or
+    win rate; compare alpha with SPY and use sector ETFs for attribution only;
+    never add the deprecated five-dimension severity table.
+  - Removed by #301 (2026-07-22): the standalone "Improve · preserve strengths
+    and remove pure process loss" section and its `.rx` rows. Listing amplify,
+    outsource, and cut prescriptions above the committed rule made the Next-step
+    block issue several imperatives at once, some opposing each other ("don't let
+    sizing dilute your edge" beside "PLTR is too heavy at 49%"). Amplify rows now
+    sit beside the Block-3 strength, outsource under the Block-3 hole, and cut
+    rows are represented by the rule itself. Block 4 renders exactly one action.
+    Do not reintroduce a prescription list here.
+  - The pnl_curve sparkline uses engine `pnl_curve.points`. Use one thin line,
+    colored only by the final sign. Omit the SVG when `pnl_curve.note` is nonempty.
+    A `.cap`-style sub line rides under it with the peak/trough of the same
+    points (#312) — no axis, just enough context that the line is
+    interpretable; a missing/malformed point date drops only the caption,
+    never the line.
+  - The rule section renders exactly one action (#301): a label
+    (`.panel-label`), the committed rule itself (`.rmain`), and one short
+    grounding fact tying it to what actually happened this period
+    (`.rground`). It no longer has a "candidates before the user chooses,
+    `.picked` plus `.alt` after" state — that predated #301 and is gone from
+    the runtime; do not reintroduce a candidate list here.
+  - `.strength`/`.hole`/`.pattern` are color-variant modifiers on the shared
+    `.panel` component (multi-class, e.g. `class="panel hole"`), not
+    standalone rich cards — a leak or a strength gets a `.panel-label` plus
+    plain paragraphs, the same shape any other panel gets. An older revision
+    of this file modeled the leak panel as its own component (`.hole` as a
+    bordered card with `.htag`/`.hrow` key-value rows); that predated the
+    panel system and is gone from the runtime — do not reintroduce it here.
+
+  PREVIEW SHIM exists only so the GENERATED file opens directly in a browser.
+  Exclude it from the widget fragment. Its dark values follow surface-0 (page)
+  through surface-2 (card) and are generated, not hand-typed — see the
+  SHIM_CSS marker below. The shim's Tabler CDN link serves local browsing of
+  this reference only and has no runtime counterpart.
+  ====================================================================
+-->
+
+<!-- vvvvv PREVIEW SHIM — browser preview only; exclude from the widget vvvvv -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.34.1/dist/tabler-icons.min.css">
+<style>
+/* Host theme variables and the layout scale below give the GENERATED
+   card-template.html concrete values so it renders standalone in a browser --
+   every value is derived from the runtime's own defaults
+   (card_renderer._HTML_WIDGET_CSS's host-theme alias rule, and
+   _HTML_SHIM_CSS's page background), not hand-typed a second time. Edit the
+   runtime to change a value, then rerun tools/gen_card_template.py.
+   Layout scales exist because colour was the only tokenized axis before
+   2026-07-23: spacing used 16 ad-hoc values and type used 7 steps, so every
+   layout ruling had to name a pixel instead of a scale. */
+<!-- @GENERATED:SHIM_CSS -->
+</style>
+<!-- ^^^^^ PREVIEW SHIM end ^^^^^ -->
+</head>
+<body>
+<div class="page">
+
+<!-- vvvvv WIDGET FRAGMENT — send this section, including <style>, to the renderer vvvvv -->
+<style>
+<!-- @GENERATED:WIDGET_CSS -->
+/* Template-only CSS below: this reference still illustrates a few Tabler
+   icons and one accessibility idea the icon-free runtime does not implement
+   (full rationale in the header comment above). Each rule here layers onto a
+   selector the generated CSS above already declares, adding properties by
+   ordinary cascade rather than replacing anything -- `.rc .eyebrow`/`.rc h2`
+   above already carry their generated font-size/color/margin; these add
+   display/align-items/gap on top. `.rc h2 i` and `.rc .sr-only` have no
+   generated counterpart at all. */
+.rc .eyebrow{display:flex;align-items:center;gap:6px}
+.rc h2{display:flex;align-items:center;gap:8px}
+.rc h2 i{font-size:17px}
+.rc .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+<div class="rc">
+  <h2 class="sr-only">Trade review card: total P&amp;L +143,197. Strength: consistent exit rhythm. Largest leak: PLTR 49% and NVDA 48%, with 100% exposure to one AI driver. Next rule: never add to a losing position.</h2>
+
+  <div class="sec">
+    <p class="eyebrow"><i class="ti ti-aperture" aria-hidden="true"></i>Review card · behavior mirror</p>
+    <h1>You let winners run and cut losses, but the portfolio is one concentrated bet</h1>
+    <div class="tags">
+      <span class="tag">2024-01-12 ~ 12-03</span>
+      <span class="tag">19 trades</span>
+      <span class="tag">8 round trips</span>
+      <span class="tag">4 open positions</span>
+    </div>
+    <p class="lead">This review separates mechanical risk facts from your stated motive. It asks whether one loss can remove your ability to continue.</p>
+  </div>
+
+  <div class="sec">
+    <div class="kpi" data-n="5">
+      <div class="m"><p class="lbl">Total P&amp;L</p><p class="val pos">+$143,197</p><p class="sub">+$19k, +$124k unrealized</p></div>
+      <div class="m curve"><p class="lbl">Path this period</p>
+        <div class="cval">
+          <svg class="spark pos" viewBox="0 0 300 25" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,22 L30,20 L60,21 L90,14 L120,16 L150,9 L180,10 L210,5 L240,6 L270,3 L300,2"/>
+          </svg>
+        </div>
+        <p class="sub">peak +321% · trough +0%</p></div>
+      <div class="m"><p class="lbl">Active payoff ratio</p><p class="val">2.9</p><p class="sub">+$2,851 win vs $1,000 loss</p></div>
+      <div class="m"><p class="lbl">Benchmark excess</p><p class="val pos">+261pp</p><p class="sub">β 2.05 · twice the market</p></div>
+      <div class="m"><p class="lbl">Annualized alpha</p><p class="val">+33%<span style="font-size:12px;color:var(--text-muted);font-weight:400"> *</span></p><p class="sub">* demo only; unreliable</p></div>
+    </div>
+    <p>The $143k total looks strong, but 87% is unrealized and only $19k has been realized. A 2.9 payoff ratio shows large wins and smaller losses, while beta of 2.05 explains much of the 261pp excess as risk exposure rather than pure selection skill.</p>
+  </div>
+
+  <div class="sec">
+    <h2>Risks and problems</h2>
+    <div class="panel strength">
+      <p class="panel-label">What you did well</p>
+      <p>The entry and exit rhythm is consistent. Median holding time is 162 days, and you held NVDA to +162% and ORCL to +60% without adding impulsively.</p>
+    </div>
+    <div class="panel hole">
+      <p class="panel-label">Largest leak</p>
+      <p>Oversized, with 100% exposed to one underlying bet.</p>
+      <p>PLTR 49% plus NVDA 48% is 97% of the portfolio, and all four holdings share an AI driver. This is one bet expressed four times, not four independent bets.</p>
+      <p>Numbers: PLTR 49% · NVDA 48% · top 3 98% · AI exposure 100%.</p>
+      <p>Example: PLTR was added from $24 down to $15; both losing adds pushed the position above 25%.</p>
+      <p>Motive: you confirmed before rendering: &ldquo;I did not calculate survivable downside; I kept adding because the thesis looked right and I did not want to reduce.&rdquo;</p>
+      <p>Stress: AI exposure is $170,793. A 30% correction implies &minus;$51,238; a 50% bear market implies &minus;$85,397. Can the process survive it?</p>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2><i class="ti ti-coins" aria-hidden="true"></i>Instrument impact · ranked by money</h2>
+    <div class="trow">
+      <div class="ttop"><span class="tk">PLTR</span><span class="tamt pos">+$73,207</span>
+        <div class="ttags"><span class="tag">oversized 49%</span><span class="tag">+606% with two controlled adds</span></div></div>
+      <div class="track"><div class="fill" style="width:100%"></div></div>
+    </div>
+    <div class="trow">
+      <div class="ttop"><span class="tk">NVDA</span><span class="tamt pos">+$60,556</span>
+        <div class="ttags"><span class="tag">oversized 48%</span><span class="tag">held +162% without impulsive adds</span></div></div>
+      <div class="track"><div class="fill" style="width:83%"></div></div>
+    </div>
+    <div class="trow">
+      <div class="ttop"><span class="tk">TSLA</span><span class="tamt pos">+$3,750</span>
+        <div class="ttags"><span class="tag">roughly neutral</span></div></div>
+      <div class="track"><div class="fill" style="width:5%"></div></div>
+    </div>
+    <div class="trow">
+      <div class="ttop"><span class="tk">ORCL</span><span class="tamt pos">+$2,974</span>
+        <div class="ttags"><span class="tag">held +60% without impulsive adds</span></div></div>
+      <div class="track"><div class="fill" style="width:4%"></div></div>
+    </div>
+    <div class="trow">
+      <div class="ttop"><span class="tk">ARM</span><span class="tamt pos">+$2,450</span>
+        <div class="ttags"><span class="tag">roughly neutral</span></div></div>
+      <div class="track"><div class="fill" style="width:3%"></div></div>
+    </div>
+    <div class="trow">
+      <div class="ttop"><span class="tk">MU</span><span class="tamt pos">+$1,260</span>
+        <div class="ttags"><span class="tag">roughly neutral</span></div></div>
+      <div class="track"><div class="fill" style="width:2%"></div></div>
+    </div>
+    <div class="trow">
+      <div class="ttop"><span class="tk">AMD</span><span class="tamt neg">−$1,000</span>
+        <div class="ttags"><span class="tag">roughly neutral</span></div></div>
+      <div class="track"><div class="fill neg" style="width:2%"></div></div>
+    </div>
+    <p class="cap">Best round trip: NVDA +104% ($50→$102, 207 days) · worst: AMD −12% ($160→$140, 175 days)</p>
+  </div>
+
+  <div class="sec">
+    <h2><i class="ti ti-arrows-split-2" aria-hidden="true"></i>Return attribution · theme exposure or selection skill?</h2>
+    <div class="arow"><span class="al">Selection vs QQQ <span style="color:var(--text-muted)">(neutral comparison)</span></span><span class="av pos">+243pp</span></div>
+    <div class="abar"><div style="width:100%"></div></div>
+    <div class="arow" style="margin-top:12px"><span class="al">Selection vs SOXX <span style="color:var(--text-muted)">(strongest hindsight comparison)</span></span><span class="av pos">+96pp</span></div>
+    <div class="abar"><div style="width:40%"></div></div>
+    <p style="margin-top:14px">The conclusion changes with the comparator: selection beats neutral QQQ but trails the strongest hindsight benchmark, SOXX. The data cannot yet establish selection skill, and beta 2.05 shows that much of the gain came from concentration in the right theme.</p>
+  </div>
+
+  <!-- The "Improve" prescription list that used to sit here was removed by
+       #301; see the header note. Amplify content belongs beside the Block-3
+       strength, outsource under the Block-3 hole. -->
+
+  <div class="sec">
+    <div class="rule">
+      <p class="panel-label">Change only this next time · immediately actionable and engine-verifiable</p>
+      <p class="rmain">Never add to a losing position without new evidence. <b>If you still want more, write the new evidence first</b> and ask whether you would initiate the full position today.</p>
+      <p class="rground">A low-cost probe does not establish long-term trust; a small success should not automatically become a large position.</p>
+    </div>
+  </div>
+
+  <div class="sec foot">
+    This card reviews trading behavior and is not investment advice. Data remains local. Values above are mock data; alpha and beta are unreliable because the sample is small.
+  </div>
+</div>
+<!-- ^^^^^ WIDGET FRAGMENT end ^^^^^ -->
+
+</div>
+</body>
+</html>

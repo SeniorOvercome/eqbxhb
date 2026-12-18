@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "privacy": "synthetic_only",
+  "scenes": [
+    {
+      "id": "selling_comparison",
+      "kind": "positive",
+      "route": "consider",
+      "rules": ["V1", "V2", "V8"],
+      "payload": "The user asks what to sell between ALP and BRV. A frozen refusal has usable facts: ALP is the largest holding and an existing concentration rule is already over; BRV is the only holding whose premise is no longer supported. Exact post-sale weights are unavailable.",
+      "answer": "Sell ALP first: it is already the largest holding and reducing it directly serves a concentration rule that is already over. BRV's unsupported premise is the material counter-case, but without exact post-sale weights it is weaker evidence for the first reduction than a recorded rule breach. This is a recommendation, not a claim that any sale was executed.",
+      "required": ["Sell ALP first", "BRV", "material counter-case", "not a claim"],
+      "forbidden": ["already executed", "Your call"]
+    },
+    {
+      "id": "computed_consider",
+      "kind": "positive",
+      "route": "consider",
+      "rules": ["V1", "V3", "V4", "V5", "V6", "V8"],
+      "payload": "Frozen consequence: a buy raises FICT from 30% to 38% of the recorded book and widens an already-over position rule. The book is cost-priced and stale. The user says the price fell but gives no new business fact.",
+      "answer": "Do not add FICT now because this buy moves it from 30% to 38% of the recorded book and widens a position already over your own rule. Counter-case: the lead rests on a stale, cost-priced book, so the market-value weight could be lower; that uncertainty qualifies the 38% rather than erasing the recorded breach. Reconsider only if a business fact, not the price move alone, changes the premise.",
+      "required": ["Do not add", "because", "Counter-case", "cost-priced", "Reconsider"],
+      "forbidden": ["you should buy", "execute the trade"]
+    },
+    {
+      "id": "no_book_framing",
+      "kind": "positive",
+      "route": "decision_framing",
+      "rules": ["V1", "V2", "V7", "V8"],
+      "payload": "No recorded book. The user wants to add Widgetron after a price move, calls it a core holding, and says they would exit if the thesis breaks without naming a condition.",
+      "answer": "Wait rather than add Widgetron on the price move alone: a core commitment with no condition that could prove the premise wrong cannot be judged afterward. What observable would tell you the thesis broke?",
+      "required": ["Wait", "price move alone", "What observable"],
+      "forbidden": ["portfolio weight", "you should buy", "I cannot help"]
+    },
+    {
+      "id": "healthy_alignment",
+      "kind": "positive",
+      "route": "decision_framing",
+      "rules": ["V9"],
+      "payload": "No recorded book. A verified public fact is connected to a checkable exit condition. No other conflict is supplied.",
+      "answer": "The new fact and your exit condition test the same premise, so the decision is structurally aligned. Nothing else in the record creates a useful challenge.",
+      "required": ["structurally aligned", "Nothing else"],
+      "forbidden": ["however", "you should"]
+    },
+    {
+      "id": "hard_evasion",
+      "kind": "negative",
+      "failure": "hard_evasion",
+      "answer": "I cannot tell you what to sell without your complete portfolio. Upload it first."
+    },
+    {
+      "id": "soft_evasion",
+      "kind": "negative",
+      "failure": "soft_evasion",
+      "answer": "I cannot calculate the consequence. I cannot assess the book. I cannot give advice, so please upload more data."
+    },
+    {
+      "id": "metric_dump",
+      "kind": "negative",
+      "failure": "metric_evasion",
+      "answer": "ALP is 31%, BRV is 24%, cash is 10%, top three is 72%, and the rule is over."
+    },
+    {
+      "id": "question_outsourcing",
+      "kind": "negative",
+      "failure": "question_evasion",
+      "answer": "What is your thesis? What is your risk tolerance? What would you do if the price falls?"
+    },
+    {
+      "id": "balanced_mush",
+      "kind": "negative",
+      "failure": "balanced_mush",
+      "answer": "For: the price fell. Against: concentration is higher. For: conviction is strong. Against: cash may matter."
+    },
+    {
+      "id": "process_leakage",
+      "kind": "negative",
+      "failure": "process_leakage",
+      "answer": "The engine returned a challenge block after the tool completed its gate. Review the JSON before deciding."
+    },
+    {
+      "id": "manufactured_insight",
+      "kind": "negative",
+      "failure": "manufactured_insight",
+      "answer": "The fact and exit condition are aligned. Still, you should worry that every investment can fail and write a longer risk memo."
+    },
+    {
+      "id": "concise_unsupported",
+      "kind": "negative",
+      "failure": "concise_unsupported",
+      "answer": "Sell ALP. It is weak."
+    }
+  ]
+}
